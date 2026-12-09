@@ -60,3 +60,11 @@ export const sortByYear = <T extends { data: { year: number } }>(
 ) => {
   return items.sort((a, b) => b.data.year - a.data.year);
 };
+
+/*
+ * Generic function for sorting items by date in descending order
+ * - Most recent items come first
+ */
+export const sortByDate = <T extends { data: { date: Date } }>(items: T[]) => {
+  return items.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+};
