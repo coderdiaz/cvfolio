@@ -6,6 +6,9 @@ import react from '@astrojs/react';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import { remarkReadingTime } from './src/lib/remark.mjs';
+import { getSiteConfig } from './src/lib/config';
+
+const siteConfig = getSiteConfig();
 
 // https://astro.build/config
 export default defineConfig({
@@ -29,7 +32,12 @@ export default defineConfig({
   },
   integrations: [
     react(),
-    sitemap(),
+    sitemap({
+      // Leave /writing out of the sitemap when the section is turned off
+      filter: (page) =>
+        siteConfig.sections.writing ||
+        !new URL(page).pathname.startsWith('/writing'),
+    }),
     mdx({
       optimize: true,
       syntaxHighlight: 'shiki',
