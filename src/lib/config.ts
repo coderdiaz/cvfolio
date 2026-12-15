@@ -58,7 +58,21 @@ function deepMerge(target: any, source: any): any {
   return target;
 }
 
-function isValidConfig(config: SiteConfig): config is SiteConfig {
+// Put the default back for each value that isn't valid, so one bad entry
+// doesn't throw away the rest of config.yml
+function resetInvalidValues(config: any): boolean {
+  const result = SiteConfigSchema.safeParse(config);
+  if (result.success) return true;
+
+  for (const issue of result.error.issues) {
+    const [group, key] = issue.path as [keyof SiteConfig, string];
+    const fallback = (defaultConfig[group] as any)?.[key];
+    if (issue.path.length !== 2 || typeof fallback !== 'boolean') return false;
+    console.warn(
+      `config.yml: ${group}.${key} must be true or false, using default (${fallback})`,
+    );
+    config[group][key] = fallback;
+  }
   return SiteConfigSchema.safeParse(config).success;
 }
 
@@ -76,7 +90,7 @@ export function getSiteConfig(): SiteConfig {
     }
     // Merge loaded config with defaults
     const mergedConfig = deepMerge(loadedConfig, defaultConfig);
-    if (!isValidConfig(mergedConfig)) {
+    if (!resetInvalidValues(mergedConfig)) {
       console.warn(
         'config.yml is malformed or missing required fields, using defaults',
       );
